@@ -8,16 +8,10 @@ import { useEffect, useState } from 'react';
 import { InteractionsPage } from './components/InteractionsPage.tsx';
 import { LinkedRolesPage } from './components/LinkedRolesPage.tsx';
 import { OverviewPage, PortalRoute } from './components/OverviewPage.tsx';
-import { OwnerDrawer } from './components/OwnerDrawer.tsx';
 import { PrivacyPage } from './components/PrivacyPage.tsx';
 import { TermsPage } from './components/TermsPage.tsx';
-import type {
-  BotPortalConfig,
-  PortalEndpoints,
-  PortalEnvReadiness,
-  PortalInfoResponse,
-} from './types/portal.ts';
-import { getDirectoryPrefix, resolveAppPath } from './utils/paths.ts';
+import { getPortalEndpoints, PORTAL_CONFIG } from './config/portalConfig.ts';
+import { getDirectoryPrefix } from './utils/paths.ts';
 
 const ROUTE_TO_FILENAME: Record<PortalRoute, string> = {
   overview: 'index.html',
@@ -63,106 +57,13 @@ function detectInitialRoute(): PortalRoute {
   return 'overview';
 }
 
-function buildFallbackPortalInfo(): PortalInfoResponse {
-  const siteBase = `${window.location.origin}${getDirectoryPrefix()}`;
-  return {
-    config: {
-      botName: 'tiagoverse',
-      botHandle: 'tiagoverse',
-      botDescription:
-        'Community verification, linked role synchronization, and slash-command automation for Discord servers.',
-      supportEmail: 'support@example.com',
-      supportServerUrl: 'https://discord.com',
-      jurisdiction: 'State of Delaware, United States',
-      effectiveDate: '2026-11-27',
-      dataRetentionDays: 30,
-      linkedRolePlatformName: 'Verified Member',
-      linkedRoleMetadata: [
-        {
-          key: 'verified_account',
-          name: 'Verified Account',
-          description: 'Confirms the user completed OAuth2 verification through the bot portal.',
-          type: 7,
-          defaultValue: 1,
-        },
-        {
-          key: 'account_standing',
-          name: 'Standing Level',
-          description: 'Minimum verification standing score assigned during role sync.',
-          type: 2,
-          defaultValue: 1,
-        },
-      ],
-      slashCommands: [
-        {
-          name: '/verify',
-          description: 'Sends an ephemeral verification prompt linking to the Linked Roles Verification URL.',
-          responseSummary: 'Returns a private button opening linked-roles.html.',
-        },
-        {
-          name: '/status',
-          description: 'Reports bot command responsiveness and links to the compliance portal.',
-          responseSummary: 'Returns operational summary and portal URLs.',
-        },
-        {
-          name: '/legal',
-          description: 'Displays direct links to the Terms of Service and Privacy Policy.',
-          responseSummary: 'Returns ephemeral links to terms.html and privacy.html.',
-        },
-      ],
-    },
-    env: {
-      hasClientId: false,
-      hasClientSecret: false,
-      hasPublicKey: false,
-      hasBotToken: false,
-      hasAdminPasscodeEnv: false,
-      hasAdminClaimed: false,
-    },
-    endpoints: {
-      baseUrl: siteBase,
-      linkedRolesUrl: `${siteBase}/linked-roles.html`,
-      oauthRedirectUrl: `${siteBase}/api/discord/callback`,
-      interactionsUrl: `${siteBase}/api/interactions`,
-      termsUrl: `${siteBase}/terms.html`,
-      privacyUrl: `${siteBase}/privacy.html`,
-    },
-  };
-}
-
 export default function App() {
   const [route, setRoute] = useState<PortalRoute>(() => detectInitialRoute());
-  const [portalInfo, setPortalInfo] = useState<PortalInfoResponse>(() => buildFallbackPortalInfo());
-  const [isStaticHost, setIsStaticHost] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [endpoints] = useState(() => getPortalEndpoints());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    fetch(resolveAppPath('/api/portal-info'))
-      .then(async (res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (!res.ok || !contentType.includes('application/json')) {
-          if (active) setIsStaticHost(true);
-          return null;
-        }
-        return (await res.json()) as PortalInfoResponse;
-      })
-      .then((data) => {
-        if (active && data?.config && data?.endpoints) {
-          setPortalInfo(data);
-          setIsStaticHost(false);
-        }
-      })
-      .catch(() => {
-        if (active) setIsStaticHost(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const config = PORTAL_CONFIG;
 
   useEffect(() => {
     const onPopState = () => {
@@ -173,8 +74,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${ROUTE_TITLES[route]} — ${portalInfo.config.botName}`;
-  }, [route, portalInfo.config.botName]);
+    document.title = `${ROUTE_TITLES[route]} — ${config.botName}`;
+  }, [route, config.botName]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -198,10 +99,6 @@ export default function App() {
     { route: 'terms', label: 'Terms', href: './terms.html' },
     { route: 'privacy', label: 'Privacy', href: './privacy.html' },
   ];
-
-  const config: BotPortalConfig = portalInfo.config;
-  const endpoints: PortalEndpoints = portalInfo.endpoints;
-  const env: PortalEnvReadiness = portalInfo.env;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -300,32 +197,13 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-10 sm:py-12">
         {route === 'overview' && (
-          <OverviewPage
-            config={config}
-            endpoints={endpoints}
-            env={env}
-            isStaticHost={isStaticHost}
-            onNavigate={navigateTo}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
+          <OverviewPage config={config} endpoints={endpoints} onNavigate={navigateTo} />
         )}
         {route === 'linked-roles' && (
-          <LinkedRolesPage
-            config={config}
-            endpoints={endpoints}
-            env={env}
-            isStaticHost={isStaticHost}
-          />
+          <LinkedRolesPage config={config} endpoints={endpoints} />
         )}
         {route === 'interactions' && (
-          <InteractionsPage
-            config={config}
-            endpoints={endpoints}
-            env={env}
-            isStaticHost={isStaticHost}
-            adminToken={adminToken}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
+          <InteractionsPage config={config} endpoints={endpoints} />
         )}
         {route === 'terms' && <TermsPage config={config} endpoints={endpoints} />}
         {route === 'privacy' && <PrivacyPage config={config} endpoints={endpoints} />}
@@ -356,16 +234,6 @@ export default function App() {
               </a>
             ))}
 
-            {!isStaticHost && (
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                Bot Settings
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
@@ -378,26 +246,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {!isStaticHost && (
-        <OwnerDrawer
-          open={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-          config={config}
-          env={env}
-          adminToken={adminToken}
-          onAuthenticated={(token, updatedEnv) => {
-            setAdminToken(token);
-            if (updatedEnv) {
-              setPortalInfo((prev) => ({ ...prev, env: updatedEnv }));
-            }
-          }}
-          onLogout={() => setAdminToken(null)}
-          onConfigUpdated={(updatedConfig) =>
-            setPortalInfo((prev) => ({ ...prev, config: updatedConfig }))
-          }
-        />
-      )}
     </div>
   );
 }
