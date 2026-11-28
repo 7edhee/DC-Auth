@@ -2,6 +2,7 @@ import { ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import heroInfraImg from '../assets/images/hero_bot_infrastructure_1795844089599.jpg';
 import type { BotPortalConfig, PortalEndpoints } from '../types/portal.ts';
+import { resolveAppPath } from '../utils/paths.ts';
 import { CopyButton } from './CopyButton.tsx';
 import { EndpointStatusDashboard } from './EndpointStatusDashboard.tsx';
 
@@ -23,7 +24,7 @@ export function OverviewPage({ config, endpoints, onNavigate }: OverviewPageProp
       meta: 'GET · Root HTML Page',
       url: endpoints.linkedRolesUrl,
       route: 'linked-roles' as PortalRoute,
-      href: './linked-roles.html',
+      href: resolveAppPath('/linked-roles.html'),
       description: 'Discord OAuth2 verification page for syncing member role connections.',
     },
     {
@@ -32,7 +33,7 @@ export function OverviewPage({ config, endpoints, onNavigate }: OverviewPageProp
       meta: 'GET · Endpoint Reference',
       url: endpoints.interactionsUrl,
       route: 'interactions' as PortalRoute,
-      href: './interactions.html',
+      href: resolveAppPath('/api/interactions'),
       description: 'Interactions documentation, slash command registry, and Discord webhook guide.',
     },
     {
@@ -41,7 +42,7 @@ export function OverviewPage({ config, endpoints, onNavigate }: OverviewPageProp
       meta: 'GET · Public Legal Document',
       url: endpoints.termsUrl,
       route: 'terms' as PortalRoute,
-      href: './terms.html',
+      href: resolveAppPath('/terms.html'),
       description: 'Published terms governing bot usage, eligibility, and liability.',
     },
     {
@@ -50,7 +51,7 @@ export function OverviewPage({ config, endpoints, onNavigate }: OverviewPageProp
       meta: 'GET · Public Data Notice',
       url: endpoints.privacyUrl,
       route: 'privacy' as PortalRoute,
-      href: './privacy.html',
+      href: resolveAppPath('/privacy.html'),
       description: 'Explains Discord data collection, retention windows, and deletion rights.',
     },
   ];
@@ -108,7 +109,7 @@ export function OverviewPage({ config, endpoints, onNavigate }: OverviewPageProp
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="./linked-roles.html"
+              href={resolveAppPath('/linked-roles.html')}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('linked-roles');

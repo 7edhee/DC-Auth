@@ -1,10 +1,9 @@
 export function getDirectoryPrefix(): string {
   if (typeof window === 'undefined') return '';
   const path = window.location.pathname;
-  const stripped = path.replace(
-    /\/(?:index|linked-roles|interactions|terms|privacy)(?:\.html)?\/?$/i,
-    ''
-  );
+  const stripped = path
+    .replace(/\/api\/interactions(?:\/index\.html|\.html)?\/?$/i, '')
+    .replace(/\/(?:index|linked-roles|interactions|terms|privacy)(?:\.html)?\/?$/i, '');
   if (stripped === '' || stripped === '/') {
     return '';
   }

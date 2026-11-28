@@ -52,7 +52,7 @@ export function getPortalEndpoints(): PortalEndpoints {
   return {
     baseUrl: siteBase,
     linkedRolesUrl: `${siteBase}/linked-roles.html`,
-    interactionsUrl: `${siteBase}/interactions.html`,
+    interactionsUrl: `${siteBase}/api/interactions`,
     termsUrl: `${siteBase}/terms.html`,
     privacyUrl: `${siteBase}/privacy.html`,
   };

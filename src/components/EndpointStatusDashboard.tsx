@@ -83,8 +83,8 @@ export function EndpointStatusDashboard({
     },
     {
       key: 'interactions',
-      label: 'Interactions Page URL',
-      path: '/interactions.html',
+      label: 'Interactions Endpoint URL',
+      path: '/api/interactions',
       url: endpoints.interactionsUrl,
       route: 'interactions',
       state: 'checking',
@@ -130,8 +130,8 @@ export function EndpointStatusDashboard({
       },
       {
         key: 'interactions',
-        label: 'Interactions Page URL',
-        path: '/interactions.html',
+        label: 'Interactions Endpoint URL',
+        path: '/api/interactions',
         url: endpoints.interactionsUrl,
         route: 'interactions',
       },
@@ -263,7 +263,7 @@ export function EndpointStatusDashboard({
                   {probe.latencyMs !== null ? ` · ${probe.latencyMs}ms` : ''}
                 </span>
                 <a
-                  href={`.${probe.path}`}
+                  href={resolveAppPath(probe.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(probe.route);
@@ -281,11 +281,11 @@ export function EndpointStatusDashboard({
         {/* Static Hosting Capabilities Strip */}
         <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="text-slate-600 dark:text-slate-400">
-            Static Mode: GitHub Pages serves <span className="font-mono">index.html</span>,{' '}
+            Static Pages: <span className="font-mono">index.html</span>,{' '}
             <span className="font-mono">linked-roles.html</span>,{' '}
-            <span className="font-mono">interactions.html</span>,{' '}
+            <span className="font-mono">api/interactions</span>,{' '}
             <span className="font-mono">terms.html</span>, and{' '}
-            <span className="font-mono">privacy.html</span> directly from <span className="font-mono">dist/</span>.
+            <span className="font-mono">privacy.html</span>.
           </div>
           <span className="font-mono text-slate-500 dark:text-slate-400">
             VITE_DISCORD_CLIENT_ID: {clientIdConfigured ? 'Configured' : 'Optional / Enter on Page'}

@@ -8,7 +8,14 @@
       (function () {
         var path = window.location.pathname;
         var clean = path.replace(/\/+$/, '');
-        var routes = ['linked-roles', 'interactions', 'terms', 'privacy'];
+        if (clean.endsWith('/interactions') || clean.endsWith('/interactions.html')) {
+          var prefix = clean.replace(/\/interactions(?:\.html)?$/, '');
+          window.location.replace(
+            prefix + '/api/interactions' + window.location.search + window.location.hash
+          );
+          return;
+        }
+        var routes = ['linked-roles', 'terms', 'privacy'];
         for (var i = 0; i < routes.length; i++) {
           var slug = routes[i];
           if (clean.endsWith('/' + slug)) {

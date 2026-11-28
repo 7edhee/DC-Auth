@@ -16,9 +16,8 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Syncs the compiled static root HTML pages and assets to both dist/ and
-      // the repository root so GitHub Pages works whether deployed from
-      // GitHub Actions (dist/) or from main branch root.
+      // Syncs compiled static pages (including /api/interactions/index.html) and assets
+      // to both dist/ and the repository root so GitHub Pages and Vercel serve identically.
       {
         name: 'sync-static-root-output',
         apply: 'build',
@@ -47,10 +46,19 @@ export default defineConfig(() => {
             fs.cpSync(distBuiltAssets, rootBuiltAssets, {recursive: true, force: true});
           }
 
+          const rootApiDir = path.resolve(rootDir, 'api');
+          if (fs.existsSync(rootApiDir)) {
+            fs.rmSync(rootApiDir, {recursive: true, force: true});
+          }
+
+          const distApiDir = path.resolve(distDir, 'api');
+          if (fs.existsSync(distApiDir)) {
+            fs.cpSync(distApiDir, rootApiDir, {recursive: true, force: true});
+          }
+
           const staticRootFiles = [
             'index.html',
             'linked-roles.html',
-            'interactions.html',
             'terms.html',
             'privacy.html',
             '404.html',
@@ -80,7 +88,7 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(entriesDir, 'index.html'),
           'linked-roles': path.resolve(entriesDir, 'linked-roles.html'),
-          interactions: path.resolve(entriesDir, 'interactions.html'),
+          interactions: path.resolve(entriesDir, 'api/interactions/index.html'),
           terms: path.resolve(entriesDir, 'terms.html'),
           privacy: path.resolve(entriesDir, 'privacy.html'),
         },
