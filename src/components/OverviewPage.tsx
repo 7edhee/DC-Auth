@@ -3,6 +3,7 @@ import { useState } from 'react';
 import heroInfraImg from '../assets/images/hero_bot_infrastructure_1795844089599.jpg';
 import type { BotPortalConfig, PortalEndpoints, PortalEnvReadiness } from '../types/portal.ts';
 import { CopyButton } from './CopyButton.tsx';
+import { EndpointStatusDashboard } from './EndpointStatusDashboard.tsx';
 
 export type PortalRoute = 'overview' | 'linked-roles' | 'interactions' | 'terms' | 'privacy';
 
@@ -239,6 +240,14 @@ export function OverviewPage({
           ))}
         </div>
       </section>
+
+      {/* Endpoint Configuration & Reachability Status Dashboard */}
+      <EndpointStatusDashboard
+        endpoints={endpoints}
+        env={env}
+        isStaticHost={isStaticHost}
+        onNavigate={onNavigate}
+      />
 
       {/* Discord Developer Portal Mapping Table */}
       <section aria-labelledby="portal-mapping-heading" className="space-y-4">

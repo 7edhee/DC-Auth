@@ -7,6 +7,7 @@ import type {
   PortalEnvReadiness,
   VerifiedDiscordResult,
 } from '../types/portal.ts';
+import { resolveAppPath } from '../utils/paths.ts';
 import { CopyButton } from './CopyButton.tsx';
 
 interface LinkedRolesPageProps {
@@ -48,6 +49,7 @@ export function LinkedRolesPage({ config, endpoints, env, isStaticHost }: Linked
       const isTrusted =
         origin === window.location.origin ||
         origin.endsWith('.run.app') ||
+        origin.endsWith('.vercel.app') ||
         origin.includes('localhost');
       if (!isTrusted) return;
 
@@ -71,7 +73,7 @@ export function LinkedRolesPage({ config, endpoints, env, isStaticHost }: Linked
     setFallbackAuthUrl(null);
 
     try {
-      const res = await fetch('/api/discord/auth-url');
+      const res = await fetch(resolveAppPath('/api/discord/auth-url'));
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Could not initiate Discord OAuth verification.');

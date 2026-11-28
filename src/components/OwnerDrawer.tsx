@@ -1,6 +1,7 @@
 import { Lock, RefreshCw, Save, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import type { BotPortalConfig, PortalEnvReadiness } from '../types/portal.ts';
+import { resolveAppPath } from '../utils/paths.ts';
 
 interface OwnerDrawerProps {
   open: boolean;
@@ -54,7 +55,7 @@ export function OwnerDrawer({
 
     setAuthLoading(true);
     try {
-      const endpoint = needsFirstRunClaim ? '/api/admin/claim' : '/api/admin/login';
+      const endpoint = resolveAppPath(needsFirstRunClaim ? '/api/admin/claim' : '/api/admin/login');
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -83,7 +84,7 @@ export function OwnerDrawer({
     setSaveError(null);
 
     try {
-      const res = await fetch('/api/admin/config', {
+      const res = await fetch(resolveAppPath('/api/admin/config'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -114,7 +115,7 @@ export function OwnerDrawer({
     setSyncMessage(null);
     setSaveError(null);
     try {
-      const res = await fetch('/api/discord/register-metadata', {
+      const res = await fetch(resolveAppPath('/api/discord/register-metadata'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${adminToken}` },
       });

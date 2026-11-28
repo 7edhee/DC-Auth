@@ -17,6 +17,7 @@ import type {
   PortalEnvReadiness,
   PortalInfoResponse,
 } from './types/portal.ts';
+import { getDirectoryPrefix, resolveAppPath } from './utils/paths.ts';
 
 const ROUTE_TO_FILENAME: Record<PortalRoute, string> = {
   overview: 'index.html',
@@ -33,19 +34,6 @@ const ROUTE_TITLES: Record<PortalRoute, string> = {
   terms: 'Terms of Service',
   privacy: 'Privacy Policy',
 };
-
-function getDirectoryPrefix(): string {
-  const path = window.location.pathname;
-  // Strip known page filename or extensionless slug at the end while preserving /<repo>/ prefix
-  const stripped = path.replace(
-    /\/(?:index|linked-roles|interactions|terms|privacy)(?:\.html)?\/?$/i,
-    ''
-  );
-  if (stripped === '' || stripped === '/') {
-    return '';
-  }
-  return stripped.endsWith('/') ? stripped.slice(0, -1) : stripped;
-}
 
 function detectInitialRoute(): PortalRoute {
   const clean = window.location.pathname.toLowerCase().replace(/\/+$/, '');
@@ -153,7 +141,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('./api/portal-info')
+    fetch(resolveAppPath('/api/portal-info'))
       .then(async (res) => {
         const contentType = res.headers.get('content-type') || '';
         if (!res.ok || !contentType.includes('application/json')) {

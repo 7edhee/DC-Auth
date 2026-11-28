@@ -6,6 +6,7 @@ import type {
   PortalEndpoints,
   PortalEnvReadiness,
 } from '../types/portal.ts';
+import { resolveAppPath } from '../utils/paths.ts';
 import { CopyButton } from './CopyButton.tsx';
 
 interface InteractionsPageProps {
@@ -41,7 +42,7 @@ export function InteractionsPage({
     setLogsLoading(true);
     setLogsError(null);
     try {
-      const res = await fetch('/api/admin/interactions-log', {
+      const res = await fetch(resolveAppPath('/api/admin/interactions-log'), {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       if (!res.ok) {
@@ -66,7 +67,7 @@ export function InteractionsPage({
   const handleRunUnsignedProbe = async () => {
     setProbing(true);
     try {
-      const res = await fetch('/api/interactions', {
+      const res = await fetch(resolveAppPath('/api/interactions'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 1 }),
