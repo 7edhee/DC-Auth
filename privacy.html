@@ -25,6 +25,44 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
     <div id="root" data-page="privacy"></div>
+    <noscript>
+      <main style="max-width:640px;margin:64px auto;padding:24px;font-family:system-ui,-apple-system,sans-serif;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;">
+        <h1 style="font-size:20px;margin:0 0 8px;">tiagoverse Privacy Policy</h1>
+        <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">Please enable JavaScript to view the full Privacy Policy for tiagoverse.</p>
+      </main>
+    </noscript>
+    <div id="boot-diagnostic" hidden style="max-width:640px;margin:64px auto;padding:24px;font-family:system-ui,-apple-system,sans-serif;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;">
+      <p style="font-size:12px;font-weight:600;color:#b91c1c;margin:0 0 6px;">tiagoverse · GitHub Pages Build Required</p>
+      <h1 style="font-size:20px;margin:0 0 10px;">This site is serving raw unbuilt source files</h1>
+      <p style="font-size:14px;line-height:1.6;margin:0 0 12px;color:#334155;">GitHub Pages is likely set to <strong>Deploy from a branch (main / root)</strong> instead of building with Vite via GitHub Actions.</p>
+      <ol style="font-size:14px;line-height:1.7;margin:0;padding-left:20px;color:#334155;">
+        <li>Open repository <strong>Settings → Pages</strong> on GitHub.</li>
+        <li>Under <strong>Build and deployment → Source</strong>, select <strong>GitHub Actions</strong>.</li>
+        <li>Push or re-run the <strong>Deploy Vite site to Pages</strong> workflow in the Actions tab.</li>
+      </ol>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function () {
+        var shown = false;
+        function showDiagnostic() {
+          if (shown || window.__TIAGOVERSE_BOOTED__) return;
+          var root = document.getElementById('root');
+          if (root && root.childElementCount > 0) return;
+          var el = document.getElementById('boot-diagnostic');
+          if (el) {
+            el.hidden = false;
+            shown = true;
+          }
+        }
+        window.addEventListener('error', function (evt) {
+          var target = evt && evt.target;
+          if (target && target.tagName === 'SCRIPT') {
+            showDiagnostic();
+          }
+        }, true);
+        window.setTimeout(showDiagnostic, 1800);
+      })();
+    </script>
   </body>
 </html>
