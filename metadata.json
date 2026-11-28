@@ -1,0 +1,8 @@
+{
+  "name": "Discord Bot Portal",
+  "description": "Official Linked Roles Verification, Interactions Endpoint, Terms of Service, and Privacy Policy portal for a Discord bot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
