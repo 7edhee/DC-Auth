@@ -22,8 +22,8 @@ const ADMIN_AUTH_FILE = path.join(DATA_DIR, 'admin-auth.json');
 const SIGNING_KEY = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
 const DEFAULT_CONFIG: BotPortalConfig = {
-  botName: 'SentinelBot',
-  botHandle: 'SentinelBot#0420',
+  botName: 'tiagoverse',
+  botHandle: 'tiagoverse',
   botDescription:
     'Community verification, linked role synchronization, and slash-command automation for Discord servers.',
   supportEmail: 'support@example.com',

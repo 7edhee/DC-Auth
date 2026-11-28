@@ -18,34 +18,47 @@ import type {
   PortalInfoResponse,
 } from './types/portal.ts';
 
-const ROUTE_TO_HREF: Record<PortalRoute, string> = {
-  overview: '/index.html',
-  'linked-roles': '/linked-roles.html',
-  interactions: '/interactions.html',
-  terms: '/terms.html',
-  privacy: '/privacy.html',
+const ROUTE_TO_FILENAME: Record<PortalRoute, string> = {
+  overview: 'index.html',
+  'linked-roles': 'linked-roles.html',
+  interactions: 'interactions.html',
+  terms: 'terms.html',
+  privacy: 'privacy.html',
 };
 
 const ROUTE_TITLES: Record<PortalRoute, string> = {
-  overview: 'Discord Bot Portal — Linked Roles, Interactions & Legal',
-  'linked-roles': 'Linked Roles Verification — Discord Bot Portal',
-  interactions: 'Interactions Endpoint — Discord Bot Portal',
-  terms: 'Terms of Service — Discord Bot Portal',
-  privacy: 'Privacy Policy — Discord Bot Portal',
+  overview: 'Linked Roles, Interactions & Legal',
+  'linked-roles': 'Linked Roles Verification',
+  interactions: 'Interactions Endpoint',
+  terms: 'Terms of Service',
+  privacy: 'Privacy Policy',
 };
 
+function getDirectoryPrefix(): string {
+  const path = window.location.pathname;
+  // Strip known page filename or extensionless slug at the end while preserving /<repo>/ prefix
+  const stripped = path.replace(
+    /\/(?:index|linked-roles|interactions|terms|privacy)(?:\.html)?\/?$/i,
+    ''
+  );
+  if (stripped === '' || stripped === '/') {
+    return '';
+  }
+  return stripped.endsWith('/') ? stripped.slice(0, -1) : stripped;
+}
+
 function detectInitialRoute(): PortalRoute {
-  const pathname = window.location.pathname.toLowerCase();
-  if (pathname === '/linked-roles.html' || pathname === '/linked-roles' || pathname === '/linked-roles/') {
+  const clean = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  if (clean.endsWith('/linked-roles.html') || clean.endsWith('/linked-roles')) {
     return 'linked-roles';
   }
-  if (pathname === '/interactions.html' || pathname === '/interactions' || pathname === '/interactions/') {
+  if (clean.endsWith('/interactions.html') || clean.endsWith('/interactions')) {
     return 'interactions';
   }
-  if (pathname === '/terms.html' || pathname === '/terms' || pathname === '/terms/') {
+  if (clean.endsWith('/terms.html') || clean.endsWith('/terms')) {
     return 'terms';
   }
-  if (pathname === '/privacy.html' || pathname === '/privacy' || pathname === '/privacy/') {
+  if (clean.endsWith('/privacy.html') || clean.endsWith('/privacy')) {
     return 'privacy';
   }
 
@@ -63,11 +76,11 @@ function detectInitialRoute(): PortalRoute {
 }
 
 function buildFallbackPortalInfo(): PortalInfoResponse {
-  const origin = window.location.origin;
+  const siteBase = `${window.location.origin}${getDirectoryPrefix()}`;
   return {
     config: {
-      botName: 'SentinelBot',
-      botHandle: 'SentinelBot#0420',
+      botName: 'tiagoverse',
+      botHandle: 'tiagoverse',
       botDescription:
         'Community verification, linked role synchronization, and slash-command automation for Discord servers.',
       supportEmail: 'support@example.com',
@@ -96,7 +109,7 @@ function buildFallbackPortalInfo(): PortalInfoResponse {
         {
           name: '/verify',
           description: 'Sends an ephemeral verification prompt linking to the Linked Roles Verification URL.',
-          responseSummary: 'Returns a private button opening /linked-roles.html.',
+          responseSummary: 'Returns a private button opening linked-roles.html.',
         },
         {
           name: '/status',
@@ -106,7 +119,7 @@ function buildFallbackPortalInfo(): PortalInfoResponse {
         {
           name: '/legal',
           description: 'Displays direct links to the Terms of Service and Privacy Policy.',
-          responseSummary: 'Returns ephemeral links to /terms.html and /privacy.html.',
+          responseSummary: 'Returns ephemeral links to terms.html and privacy.html.',
         },
       ],
     },
@@ -119,12 +132,12 @@ function buildFallbackPortalInfo(): PortalInfoResponse {
       hasAdminClaimed: false,
     },
     endpoints: {
-      baseUrl: origin,
-      linkedRolesUrl: `${origin}/linked-roles.html`,
-      oauthRedirectUrl: `${origin}/api/discord/callback`,
-      interactionsUrl: `${origin}/api/interactions`,
-      termsUrl: `${origin}/terms.html`,
-      privacyUrl: `${origin}/privacy.html`,
+      baseUrl: siteBase,
+      linkedRolesUrl: `${siteBase}/linked-roles.html`,
+      oauthRedirectUrl: `${siteBase}/api/discord/callback`,
+      interactionsUrl: `${siteBase}/api/interactions`,
+      termsUrl: `${siteBase}/terms.html`,
+      privacyUrl: `${siteBase}/privacy.html`,
     },
   };
 }
@@ -132,6 +145,7 @@ function buildFallbackPortalInfo(): PortalInfoResponse {
 export default function App() {
   const [route, setRoute] = useState<PortalRoute>(() => detectInitialRoute());
   const [portalInfo, setPortalInfo] = useState<PortalInfoResponse>(() => buildFallbackPortalInfo());
+  const [isStaticHost, setIsStaticHost] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -139,15 +153,23 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/portal-info')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: PortalInfoResponse | null) => {
+    fetch('./api/portal-info')
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          if (active) setIsStaticHost(true);
+          return null;
+        }
+        return (await res.json()) as PortalInfoResponse;
+      })
+      .then((data) => {
         if (active && data?.config && data?.endpoints) {
           setPortalInfo(data);
+          setIsStaticHost(false);
         }
       })
       .catch(() => {
-        // Retain fallback state cleanly if offline
+        if (active) setIsStaticHost(true);
       });
     return () => {
       active = false;
@@ -163,7 +185,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${portalInfo.config.botName} — ${ROUTE_TITLES[route].split(' — ')[0]}`;
+    document.title = `${ROUTE_TITLES[route]} — ${portalInfo.config.botName}`;
   }, [route, portalInfo.config.botName]);
 
   useEffect(() => {
@@ -171,9 +193,10 @@ export default function App() {
   }, [darkMode]);
 
   const navigateTo = (nextRoute: PortalRoute) => {
-    const targetHref = ROUTE_TO_HREF[nextRoute];
-    if (window.location.pathname !== targetHref) {
-      window.history.pushState({}, '', targetHref);
+    const prefix = getDirectoryPrefix();
+    const targetPath = `${prefix}/${ROUTE_TO_FILENAME[nextRoute]}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
     }
     setRoute(nextRoute);
     setMobileMenuOpen(false);
@@ -181,11 +204,11 @@ export default function App() {
   };
 
   const navItems: { route: PortalRoute; label: string; href: string }[] = [
-    { route: 'overview', label: 'Overview', href: '/index.html' },
-    { route: 'linked-roles', label: 'Linked Roles', href: '/linked-roles.html' },
-    { route: 'interactions', label: 'Interactions', href: '/interactions.html' },
-    { route: 'terms', label: 'Terms', href: '/terms.html' },
-    { route: 'privacy', label: 'Privacy', href: '/privacy.html' },
+    { route: 'overview', label: 'Overview', href: './index.html' },
+    { route: 'linked-roles', label: 'Linked Roles', href: './linked-roles.html' },
+    { route: 'interactions', label: 'Interactions', href: './interactions.html' },
+    { route: 'terms', label: 'Terms', href: './terms.html' },
+    { route: 'privacy', label: 'Privacy', href: './privacy.html' },
   ];
 
   const config: BotPortalConfig = portalInfo.config;
@@ -199,7 +222,7 @@ export default function App() {
         <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single text element wordmark */}
           <a
-            href="/index.html"
+            href="./index.html"
             onClick={(e) => {
               e.preventDefault();
               navigateTo('overview');
@@ -240,7 +263,7 @@ export default function App() {
           {/* Zone 3: 1 primary action (plus mobile menu toggle on small viewports) */}
           <div className="flex items-center gap-3 shrink-0">
             <a
-              href="/linked-roles.html"
+              href="./linked-roles.html"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('linked-roles');
@@ -293,18 +316,25 @@ export default function App() {
             config={config}
             endpoints={endpoints}
             env={env}
+            isStaticHost={isStaticHost}
             onNavigate={navigateTo}
             onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
         {route === 'linked-roles' && (
-          <LinkedRolesPage config={config} endpoints={endpoints} env={env} />
+          <LinkedRolesPage
+            config={config}
+            endpoints={endpoints}
+            env={env}
+            isStaticHost={isStaticHost}
+          />
         )}
         {route === 'interactions' && (
           <InteractionsPage
             config={config}
             endpoints={endpoints}
             env={env}
+            isStaticHost={isStaticHost}
             adminToken={adminToken}
             onOpenSettings={() => setSettingsOpen(true)}
           />
@@ -338,13 +368,15 @@ export default function App() {
               </a>
             ))}
 
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              Bot Settings
-            </button>
+            {!isStaticHost && (
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Bot Settings
+              </button>
+            )}
 
             <button
               type="button"
@@ -359,23 +391,25 @@ export default function App() {
         </div>
       </footer>
 
-      <OwnerDrawer
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        config={config}
-        env={env}
-        adminToken={adminToken}
-        onAuthenticated={(token, updatedEnv) => {
-          setAdminToken(token);
-          if (updatedEnv) {
-            setPortalInfo((prev) => ({ ...prev, env: updatedEnv }));
+      {!isStaticHost && (
+        <OwnerDrawer
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          config={config}
+          env={env}
+          adminToken={adminToken}
+          onAuthenticated={(token, updatedEnv) => {
+            setAdminToken(token);
+            if (updatedEnv) {
+              setPortalInfo((prev) => ({ ...prev, env: updatedEnv }));
+            }
+          }}
+          onLogout={() => setAdminToken(null)}
+          onConfigUpdated={(updatedConfig) =>
+            setPortalInfo((prev) => ({ ...prev, config: updatedConfig }))
           }
-        }}
-        onLogout={() => setAdminToken(null)}
-        onConfigUpdated={(updatedConfig) =>
-          setPortalInfo((prev) => ({ ...prev, config: updatedConfig }))
-        }
-      />
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, ExternalLink, Shield, UserCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import emblemImg from '../assets/images/bot_emblem_mark_1795844091307.jpg';
 import type {
   BotPortalConfig,
   PortalEndpoints,
@@ -12,6 +13,7 @@ interface LinkedRolesPageProps {
   config: BotPortalConfig;
   endpoints: PortalEndpoints;
   env: PortalEnvReadiness;
+  isStaticHost: boolean;
 }
 
 const METADATA_TYPE_LABELS: Record<number, string> = {
@@ -25,7 +27,7 @@ const METADATA_TYPE_LABELS: Record<number, string> = {
   8: 'Boolean !=',
 };
 
-export function LinkedRolesPage({ config, endpoints, env }: LinkedRolesPageProps) {
+export function LinkedRolesPage({ config, endpoints, env, isStaticHost }: LinkedRolesPageProps) {
   const [emblemFailed, setEmblemFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +117,7 @@ export function LinkedRolesPage({ config, endpoints, env }: LinkedRolesPageProps
         <div className="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shrink-0">
           {!emblemFailed ? (
             <img
-              src="/src/assets/images/bot_emblem_mark_1795844091307.jpg"
+              src={emblemImg}
               alt={`${config.botName} verification emblem`}
               referrerPolicy="no-referrer"
               onError={() => setEmblemFailed(true)}
@@ -223,7 +225,16 @@ export function LinkedRolesPage({ config, endpoints, env }: LinkedRolesPageProps
                 </p>
               </div>
 
-              {(!env.hasClientId || !env.hasClientSecret) && (
+              {isStaticHost ? (
+                <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 text-sm">
+                  <div className="font-semibold text-slate-900 dark:text-slate-100 mb-1">
+                    Static Hosting Mode (GitHub Pages)
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    This page is currently served as static HTML. Because Discord Linked Roles requires exchanging an OAuth2 code with your <code className="font-mono">DISCORD_CLIENT_SECRET</code> on a server, point your Discord OAuth2 Redirect and Linked Roles backend API to your Node.js/Cloud Run server (<code className="font-mono">server.ts</code>) when completing live token exchanges.
+                  </p>
+                </div>
+              ) : (!env.hasClientId || !env.hasClientSecret) && (
                 <div className="p-4 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 text-sm">
                   <div className="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200 mb-1">
                     <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />

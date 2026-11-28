@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting — tiagoverse</title>
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        var clean = path.replace(/\/+$/, '');
+        var routes = ['linked-roles', 'interactions', 'terms', 'privacy'];
+        for (var i = 0; i < routes.length; i++) {
+          var slug = routes[i];
+          if (clean.endsWith('/' + slug)) {
+            window.location.replace(clean + '.html' + window.location.search + window.location.hash);
+            return;
+          }
+        }
+        var base = path.replace(/[^/]*$/, '');
+        window.location.replace(base + 'index.html');
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 32px; background: #f8fafc; color: #0f172a;">
+    <p>Redirecting to tiagoverse portal...</p>
+  </body>
+</html>

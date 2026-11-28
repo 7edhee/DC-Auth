@@ -1,5 +1,6 @@
 import { AlertCircle, ArrowUpRight, CheckCircle2, Settings2, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import heroInfraImg from '../assets/images/hero_bot_infrastructure_1795844089599.jpg';
 import type { BotPortalConfig, PortalEndpoints, PortalEnvReadiness } from '../types/portal.ts';
 import { CopyButton } from './CopyButton.tsx';
 
@@ -9,6 +10,7 @@ interface OverviewPageProps {
   config: BotPortalConfig;
   endpoints: PortalEndpoints;
   env: PortalEnvReadiness;
+  isStaticHost: boolean;
   onNavigate: (route: PortalRoute) => void;
   onOpenSettings: () => void;
 }
@@ -17,6 +19,7 @@ export function OverviewPage({
   config,
   endpoints,
   env,
+  isStaticHost,
   onNavigate,
   onOpenSettings,
 }: OverviewPageProps) {
@@ -29,7 +32,7 @@ export function OverviewPage({
       meta: 'GET · Discord OAuth2 Flow',
       url: endpoints.linkedRolesUrl,
       route: 'linked-roles' as PortalRoute,
-      href: '/linked-roles.html',
+      href: './linked-roles.html',
       description: 'Verifies user identity and syncs Discord role connection metadata.',
     },
     {
@@ -38,7 +41,7 @@ export function OverviewPage({
       meta: 'POST · Ed25519 Signed',
       url: endpoints.interactionsUrl,
       route: 'interactions' as PortalRoute,
-      href: '/interactions.html',
+      href: './interactions.html',
       description: 'Receives Discord slash commands, components, and verification pings.',
     },
     {
@@ -47,7 +50,7 @@ export function OverviewPage({
       meta: 'GET · Public Legal Document',
       url: endpoints.termsUrl,
       route: 'terms' as PortalRoute,
-      href: '/terms.html',
+      href: './terms.html',
       description: 'Published terms governing bot usage, eligibility, and liability.',
     },
     {
@@ -56,7 +59,7 @@ export function OverviewPage({
       meta: 'GET · Public Data Notice',
       url: endpoints.privacyUrl,
       route: 'privacy' as PortalRoute,
-      href: '/privacy.html',
+      href: './privacy.html',
       description: 'Explains Discord data collection, retention windows, and deletion rights.',
     },
   ];
@@ -126,7 +129,7 @@ export function OverviewPage({
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="/linked-roles.html"
+              href="./linked-roles.html"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('linked-roles');
@@ -137,14 +140,16 @@ export function OverviewPage({
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
 
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Settings2 className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-              <span>Customize Bot &amp; Legal Info</span>
-            </button>
+            {!isStaticHost && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Settings2 className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                <span>Customize Bot &amp; Legal Info</span>
+              </button>
+            )}
 
             <CopyButton
               text={allUrlsSummary}
@@ -159,7 +164,7 @@ export function OverviewPage({
           <div className="h-full min-h-[260px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
             {!heroImgFailed ? (
               <img
-                src="/src/assets/images/hero_bot_infrastructure_1795844089599.jpg"
+                src={heroInfraImg}
                 alt="Isometric architectural illustration of cryptographic verification modules and endpoint nodes"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}

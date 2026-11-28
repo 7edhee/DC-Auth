@@ -12,6 +12,7 @@ interface InteractionsPageProps {
   config: BotPortalConfig;
   endpoints: PortalEndpoints;
   env: PortalEnvReadiness;
+  isStaticHost: boolean;
   adminToken: string | null;
   onOpenSettings: () => void;
 }
@@ -20,6 +21,7 @@ export function InteractionsPage({
   config,
   endpoints,
   env,
+  isStaticHost,
   adminToken,
   onOpenSettings,
 }: InteractionsPageProps) {
@@ -143,11 +145,17 @@ export function InteractionsPage({
           <button
             type="button"
             onClick={handleRunUnsignedProbe}
-            disabled={probing}
+            disabled={probing || isStaticHost}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{probing ? 'Testing Endpoint...' : 'Test Unsigned PING Rejection'}</span>
+            <span>
+              {isStaticHost
+                ? 'Requires Node Backend for POST Probe'
+                : probing
+                  ? 'Testing Endpoint...'
+                  : 'Test Unsigned PING Rejection'}
+            </span>
           </button>
 
           {probeState && (
